@@ -1,0 +1,127 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyNczWCMZnFcYMmWtTFz6+Op",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/erikghimire/python_codingul/blob/main/asiiment\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 2,
+      "metadata": {
+        "id": "e2tbLwEQGwaX",
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 108
+        },
+        "outputId": "2576f1a5-4e8d-4165-9cd1-9b9d97a34134"
+      },
+      "outputs": [
+        {
+          "output_type": "error",
+          "ename": "IndentationError",
+          "evalue": "expected an indented block after 'if' statement on line 70 (3119947047.py, line 71)",
+          "traceback": [
+            "\u001b[0;36m  File \u001b[0;32m\"/tmp/ipykernel_733/3119947047.py\"\u001b[0;36m, line \u001b[0;32m71\u001b[0m\n\u001b[0;31m    people_count()\u001b[0m\n\u001b[0m                  ^\u001b[0m\n\u001b[0;31mIndentationError\u001b[0m\u001b[0;31m:\u001b[0m expected an indented block after 'if' statement on line 70\n"
+          ]
+        }
+      ],
+      "source": [
+        " import cv2\n",
+        "import numpy as np\n",
+        "FONT = cv2.FONT_HERSHEY_SIMPLEX\n",
+        "def cascade(name):\n",
+        "    return cv2.CascadeClassifier(cv2.data.haarcascades + name)\n",
+        "FACE = cascade(\"haarcascade_frontalface_default.xml\")\n",
+        "def label(img, text, y=30):\n",
+        "    cv2.putText(img, text, (10, y), FONT, 0.7, (0, 255, 0), 2)\n",
+        "def load_image():\n",
+        "    path = input(\"Drag an image here and press Enter: \").strip().strip(\"'\\\"\")\n",
+        "    img = cv2.imread(path.replace(\"\\\\ \", \" \"))\n",
+        "    if img is None:\n",
+        "        print(\"Could not open that image.\")\n",
+        "    return img\n",
+        "def camera(process):\n",
+        "    \"\"\"Run process(frame, key) on the webcam until q is pressed.\"\"\"\n",
+        "    cap = cv2.VideoCapture(0)\n",
+        "    key = 255\n",
+        "    while cap.isOpened():\n",
+        "        ok, frame = cap.read()\n",
+        "        if not ok:\n",
+        "            break\n",
+        "        frame = cv2.flip(frame, 1)\n",
+        "        cv2.imshow(\"Camera (q = quit)\", process(frame, key))\n",
+        "        key = cv2.waitKey(1) & 0xFF\n",
+        "        if key == ord(\"q\"):\n",
+        "            break\n",
+        "    cap.release()\n",
+        "    cv2.destroyAllWindows()\n",
+        "    cv2.waitKey(1)\n",
+        " def manipulate():\n",
+        "    img = load_image()\n",
+        "    if img is None:\n",
+        "        return\n",
+        "    original = img.copy()\n",
+        "    print(\"r = rotate, c = crop, + / - = brightness, o = reset, \"\n",
+        "          \"s = save, q = quit\")\n",
+        "    while True:\n",
+        "        cv2.imshow(\"Manipulation\", img)\n",
+        "        k = chr(cv2.waitKey(0) & 0xFF)\n",
+        "        if k == \"q\":\n",
+        "            break\n",
+        "        elif k == \"r\":\n",
+        "            img = cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)\n",
+        "        elif k == \"c\":\n",
+        "            h, w = img.shape[:2]\n",
+        "            if min(h, w) > 50:\n",
+        "                img = img[h // 10:h - h // 10, w // 10:w - w // 10].copy()\n",
+        "        elif k in \"+=\":\n",
+        "            img = cv2.convertScaleAbs(img, beta=25)\n",
+        "        elif k == \"-\":\n",
+        "            img = cv2.addWeighted(img, 1, img, 0, -25)\n",
+        "        elif k == \"o\":\n",
+        "            img = original.copy()\n",
+        "        elif k == \"s\":\n",
+        "            cv2.imwrite(\"edited.png\", img)\n",
+        "            print(\"Saved edited.png\")\n",
+        "    cv2.destroyAllWindows()\n",
+        "    cv2.waitKey(1)\n",
+        "def people_count():\n",
+        "    def process(frame, key):\n",
+        "        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n",
+        "        faces = FACE.detectMultiScale(gray, 1.2, 5, minSize=(60, 60))\n",
+        "        for (x, y, w, h) in faces:\n",
+        "            cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)\n",
+        "        label(frame, f\"People: {len(faces)}\")\n",
+        "        return frame\n",
+        "    camera(process)\n",
+        "if __name__ == \"__main__\":\n",
+        "    if input(\"1 = edit image, 2 = count people: \").strip() == \"2\":\n",
+        "people_count()\n",
+        "\n",
+        " else:"
+      ]
+    }
+  ]
+}
